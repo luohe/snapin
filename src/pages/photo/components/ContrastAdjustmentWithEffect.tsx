@@ -1,0 +1,50 @@
+import React, { useEffect, useState } from 'react';
+import { useFabric } from './FabricContext';
+import { filters } from 'fabric';
+import { Slider, Typography } from '@arco-design/web-react';
+
+const ContrastAdjustmentWithEffect = () => {
+  const { imageObjectRef, fabricCanvasRef } = useFabric();
+  // 对比度状态
+  const [contrast, setContrast] = useState(0);
+
+  // 应用对比度调整
+  useEffect(() => {
+    if (imageObjectRef.current && fabricCanvasRef.current) {
+      // 对比度调整实现
+      const filtersArray = imageObjectRef.current.filters || [];
+      
+      // 移除现有的对比度滤镜
+      const contrastFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Contrast');
+      if (contrastFilterIndex !== -1) {
+        filtersArray.splice(contrastFilterIndex, 1);
+      }
+      
+      // 添加新的对比度滤镜（如果对比度不为0）
+      if (contrast !== 0) {
+        const contrastFilter = new filters.Contrast({
+          contrast: contrast / 100 // 转换为-1到1的范围
+        });
+        filtersArray.push(contrastFilter);
+      }
+      
+      imageObjectRef.current.applyFilters(filtersArray);
+      fabricCanvasRef.current.renderAll();
+    }
+  }, [contrast]);
+
+  return (
+    <div className="adjustment">
+      <Typography.Text className="adjustment-text">对比度: {contrast}%</Typography.Text>
+      <Slider 
+        min={-100} 
+        max={100} 
+        value={contrast} 
+        onChange={(value) => setContrast(value as number)} 
+        className="contrast-slider"
+      />
+    </div>
+  );
+};
+
+export default ContrastAdjustmentWithEffect;
