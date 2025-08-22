@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,7 +35,7 @@ const SaturationAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">饱和度: {saturation}%</Typography.Text>
+      <Typography.Text className="adjustment-text">饱和度</Typography.Text>
       <Slider 
         min={-100} 
         max={100} 
@@ -43,6 +43,7 @@ const SaturationAdjustmentWithEffect = () => {
         onChange={(value) => setSaturation(value as number)} 
         className="saturation-slider"
       />
+      <Typography.Text className="adjustment-value">{saturation}%</Typography.Text>
     </div>
   );
 };

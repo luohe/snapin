@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,14 +35,15 @@ const BrightnessAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">亮度: {brightness}%</Typography.Text>
-      <Slider 
-        min={-100} 
-        max={100} 
-        value={brightness} 
-        onChange={(value) => setBrightness(value as number)} 
-        className="brightness-slider"
-      />
+      <Typography.Text className="adjustment-text">亮度</Typography.Text>
+    <Slider 
+      min={-100} 
+      max={100} 
+      value={brightness} 
+      onChange={(value) => setBrightness(value as number)} 
+      className="brightness-slider"
+    />
+    <Typography.Text className="adjustment-value">{brightness}%</Typography.Text>
     </div>
   );
 };

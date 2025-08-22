@@ -25,6 +25,10 @@
   box-sizing: border-box;
 }
 
+.adjustment .arco-slider {
+  flex-grow: 1;
+}
+
 .adjustment:hover {
   background-color: #f0f9ff;
   border-color: #4a90e2;
@@ -70,8 +74,17 @@
 }
 
 .adjustment-text {
-  padding: 0 var(--spacing-sm);
-  min-width: 100px;
-  word-break: break-all;
-  font-weight: bold;
+  padding-right: var(--spacing-sm);
+  font-size: 12px;
+  word-break: keep-all;
+  white-space: nowrap !important;
+  width: 90px;
+}
+
+.adjustment-value {
+  padding-left: var(--spacing-sm);
+  font-size: 12px;
+  word-break: keep-all;
+  white-space: nowrap !important;
+  width: 90px;
 }

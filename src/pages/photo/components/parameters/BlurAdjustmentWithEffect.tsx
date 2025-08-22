@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,14 +35,15 @@ const BlurAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">模糊度: {blur}%</Typography.Text>
-      <Slider 
-        min={0} 
-        max={100} 
-        value={blur} 
-        onChange={(value) => setBlur(value as number)} 
-        className="blur-slider"
-      />
+      <Typography.Text className="adjustment-text">模糊度</Typography.Text>
+    <Slider 
+      min={0} 
+      max={100} 
+      value={blur} 
+      onChange={(value) => setBlur(value as number)} 
+      className="blur-slider"
+    />
+    <Typography.Text className="adjustment-value">{blur}%</Typography.Text>
     </div>
   );
 };

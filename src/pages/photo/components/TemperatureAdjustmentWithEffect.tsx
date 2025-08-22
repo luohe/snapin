@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFabric } from './FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
@@ -49,14 +49,15 @@ const TemperatureAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">色温: {temperature}K</Typography.Text>
-      <Slider 
-        min={-1000} 
-        max={1000} 
-        value={temperature} 
-        onChange={(value) => setTemperature(value as number)} 
-        className="temperature-slider"
-      />
+      <Typography.Text className="adjustment-text">色温</Typography.Text>
+    <Slider 
+      min={-1000} 
+      max={1000} 
+      value={temperature} 
+      onChange={(value) => setTemperature(value as number)} 
+      className="temperature-slider"
+    />
+    <Typography.Text className="adjustment-value">{temperature}K</Typography.Text>
     </div>
   );
 };

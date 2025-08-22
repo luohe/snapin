@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -36,14 +36,15 @@ const HueAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">色相: {hue}°</Typography.Text>
-      <Slider 
-        min={-180} 
-        max={180} 
-        value={hue} 
-        onChange={(value) => setHue(value as number)} 
-        className="hue-slider"
-      />
+      <Typography.Text className="adjustment-text">色相</Typography.Text>
+    <Slider 
+      min={-180} 
+      max={180} 
+      value={hue} 
+      onChange={(value) => setHue(value as number)} 
+      className="hue-slider"
+    />
+    <Typography.Text className="adjustment-value">{hue}°</Typography.Text>
     </div>
   );
 };

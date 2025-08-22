@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,14 +35,15 @@ const NoiseAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">噪点: {noise}</Typography.Text>
-      <Slider 
-        min={0} 
-        max={100} 
-        value={noise} 
-        onChange={(value) => setNoise(value as number)} 
-        className="noise-slider"
-      />
+      <Typography.Text className="adjustment-text">噪点</Typography.Text>
+    <Slider 
+      min={0} 
+      max={100} 
+      value={noise} 
+      onChange={(value) => setNoise(value as number)} 
+      className="noise-slider"
+    />
+    <Typography.Text className="adjustment-value">{noise}</Typography.Text>
     </div>
   );
 };

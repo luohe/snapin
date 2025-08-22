@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,14 +35,15 @@ const VibranceAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">鲜艳度: {vibrance}%</Typography.Text>
-      <Slider 
-        min={-100} 
-        max={100} 
-        value={vibrance} 
-        onChange={(value) => setVibrance(value as number)} 
-        className="vibrance-slider"
-      />
+      <Typography.Text className="adjustment-text">鲜艳度</Typography.Text>
+    <Slider 
+      min={-100} 
+      max={100} 
+      value={vibrance} 
+      onChange={(value) => setVibrance(value as number)} 
+      className="vibrance-slider"
+    />
+    <Typography.Text className="adjustment-value">{vibrance}%</Typography.Text>
     </div>
   );
 };

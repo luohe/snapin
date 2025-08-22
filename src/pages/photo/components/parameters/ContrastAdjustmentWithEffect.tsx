@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,14 +35,15 @@ const ContrastAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">对比度: {contrast}%</Typography.Text>
-      <Slider 
-        min={-100} 
-        max={100} 
-        value={contrast} 
-        onChange={(value) => setContrast(value as number)} 
-        className="contrast-slider"
-      />
+      <Typography.Text className="adjustment-text">对比度</Typography.Text>
+    <Slider 
+      min={-100} 
+      max={100} 
+      value={contrast} 
+      onChange={(value) => setContrast(value as number)} 
+      className="contrast-slider"
+    />
+    <Typography.Text className="adjustment-value">{contrast}%</Typography.Text>
     </div>
   );
 };

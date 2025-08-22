@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useFabric } from './FabricContext';
+import { useFabric } from '../FabricContext';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
@@ -35,14 +35,15 @@ const PixelateAdjustmentWithEffect = () => {
 
   return (
     <div className="adjustment">
-      <Typography.Text className="adjustment-text">像素化: {pixelate}</Typography.Text>
-      <Slider 
-        min={0} 
-        max={50} 
-        value={pixelate} 
-        onChange={(value) => setPixelate(value as number)} 
-        className="pixelate-slider"
-      />
+      <Typography.Text className="adjustment-text">像素化</Typography.Text>
+    <Slider 
+      min={0} 
+      max={50} 
+      value={pixelate} 
+      onChange={(value) => setPixelate(value as number)} 
+      className="pixelate-slider"
+    />
+    <Typography.Text className="adjustment-value">{pixelate}</Typography.Text>
     </div>
   );
 };
