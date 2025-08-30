@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { filters } from 'fabric';
 import { useInitialization, useImageFilters } from '../../context';
 import { Slider, Typography } from '@arco-design/web-react';
+import { Exposure } from '../customFilter/Exposure';
 
 const ExposureAdjustment = () => {
   const { imageObjectRef, fabricCanvasRef } = useInitialization();
@@ -20,8 +20,8 @@ const ExposureAdjustment = () => {
       
       // 添加新的曝光滤镜
       if (exposure !== 0) {
-        const exposureFilter = new filters.Brightness({
-          brightness: exposure / 100 // 使用亮度滤镜模拟曝光效果
+        const exposureFilter = new Exposure({
+          exposure: exposure / 100 // 转换为-1到1的范围
         });
         (exposureFilter as any).filterId = 'Exposure';
         filtersArray.push(exposureFilter);
@@ -42,7 +42,7 @@ const ExposureAdjustment = () => {
         onChange={(value) => setFilter({ exposure: value as number })}
         className="exposure-slider"
       />
-      <Typography.Text className="adjustment-value">{exposure}%</Typography.Text>
+      <Typography.Text className="adjustment-value">{(exposure/100).toFixed(2)}EV</Typography.Text>
     </div>
   );
 };

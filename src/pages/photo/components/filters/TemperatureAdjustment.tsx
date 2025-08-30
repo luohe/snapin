@@ -30,7 +30,7 @@ const TemperatureAdjustment = () => {
           // 暖色调：增加红色，减少蓝色
           r = 1 + temperature / 2000;
           b = 1 - temperature / 2000;
-        } else {
+        } else if (temperature < 0)  {
           // 冷色调：增加蓝色，减少红色
           r = 1 + temperature / 2000;
           b = 1 - temperature / 2000;

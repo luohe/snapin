@@ -12,11 +12,11 @@ const { imageObjectRef, fabricCanvasRef } = useInitialization();
    if (imageObjectRef.current && fabricCanvasRef.current) {
      const filtersArray = imageObjectRef.current.filters || [];
      
-     // 移除现有的色调滤镜
-const tintFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Tint');
-if (tintFilterIndex !== -1) {
-  filtersArray.splice(tintFilterIndex, 1);
-}
+    // 移除现有的色调滤镜
+    const tintFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Tint');
+    if (tintFilterIndex !== -1) {
+      filtersArray.splice(tintFilterIndex, 1);
+    }
 
 // 添加新的色调滤镜
 if (tint !== 0) {
