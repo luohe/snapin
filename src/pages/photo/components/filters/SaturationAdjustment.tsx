@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
+import { useInitialization, useImageFilters } from '../../context';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const SaturationAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const SaturationAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 饱和度状态
-  const [saturation, setSaturation] = useState(0);
+  const saturation = imageFilters.saturation || 0;
 
   // 应用饱和度调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const SaturationAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的饱和度滤镜
-      const saturationFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Saturation');
+      const saturationFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Saturation');
       if (saturationFilterIndex !== -1) {
         filtersArray.splice(saturationFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const SaturationAdjustmentWithEffect = () => {
         const saturationFilter = new filters.Saturation({
           saturation: saturation / 100 // 转换为-1到1的范围
         });
+        (saturationFilter as any).filterId = 'Saturation';
         filtersArray.push(saturationFilter);
       }
       
@@ -40,7 +42,7 @@ const SaturationAdjustmentWithEffect = () => {
         min={-100} 
         max={100} 
         value={saturation} 
-        onChange={(value) => setSaturation(value as number)} 
+        onChange={(value) => setFilter({ saturation: value as number })} 
         className="saturation-slider"
       />
       <Typography.Text className="adjustment-value">{saturation}%</Typography.Text>
@@ -48,4 +50,4 @@ const SaturationAdjustmentWithEffect = () => {
   );
 };
 
-export default SaturationAdjustmentWithEffect;
+export default SaturationAdjustment;

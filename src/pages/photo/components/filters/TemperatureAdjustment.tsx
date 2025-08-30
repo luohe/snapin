@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
+import { useInitialization, useImageFilters } from '../../context';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const TemperatureAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const TemperatureAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 色温状态
-  const [temperature, setTemperature] = useState(0);
+  const temperature = imageFilters.temperature || 0;
 
   // 应用色温调整
   useEffect(() => {
@@ -16,7 +17,7 @@ const TemperatureAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的色温滤镜
-      const tempFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Gamma');
+      const tempFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Gamma');
       if (tempFilterIndex !== -1) {
         filtersArray.splice(tempFilterIndex, 1);
       }
@@ -39,6 +40,7 @@ const TemperatureAdjustmentWithEffect = () => {
         const gammaFilter = new filters.Gamma({
           gamma: [r, g, b]
         });
+        (gammaFilter as any).filterId = 'Gamma';
         filtersArray.push(gammaFilter);
       }
       
@@ -54,7 +56,7 @@ const TemperatureAdjustmentWithEffect = () => {
       min={-1000} 
       max={1000} 
       value={temperature} 
-      onChange={(value) => setTemperature(value as number)} 
+        onChange={(value) => setFilter({ temperature: value as number })} 
       className="temperature-slider"
     />
     <Typography.Text className="adjustment-value">{temperature}K</Typography.Text>
@@ -62,4 +64,4 @@ const TemperatureAdjustmentWithEffect = () => {
   );
 };
 
-export default TemperatureAdjustmentWithEffect;
+export default TemperatureAdjustment;

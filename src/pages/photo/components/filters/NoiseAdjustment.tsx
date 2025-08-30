@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
+import { useInitialization, useImageFilters } from '../../context';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const NoiseAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const NoiseAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 噪点状态
-  const [noise, setNoise] = useState(0);
+  const noise = imageFilters.noise || 0;
 
   // 应用噪点调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const NoiseAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的噪点滤镜
-      const noiseFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Noise');
+      const noiseFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Noise');
       if (noiseFilterIndex !== -1) {
         filtersArray.splice(noiseFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const NoiseAdjustmentWithEffect = () => {
         const noiseFilter = new filters.Noise({
           noise: noise * 10 // 转换为合适的范围
         });
+        (noiseFilter as any).filterId = 'Noise';
         filtersArray.push(noiseFilter);
       }
       
@@ -40,7 +42,7 @@ const NoiseAdjustmentWithEffect = () => {
       min={0} 
       max={100} 
       value={noise} 
-      onChange={(value) => setNoise(value as number)} 
+      onChange={(value) => setFilter({ noise: value as number })} 
       className="noise-slider"
     />
     <Typography.Text className="adjustment-value">{noise}</Typography.Text>
@@ -48,4 +50,4 @@ const NoiseAdjustmentWithEffect = () => {
   );
 };
 
-export default NoiseAdjustmentWithEffect;
+export default NoiseAdjustment;

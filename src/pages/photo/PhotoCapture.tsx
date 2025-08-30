@@ -1,24 +1,35 @@
-import React, { useState } from 'react';
+import { useState, useRef } from 'react';
 import WebcamCapture from '../../components/WebcamCapture';
-import HueAdjustmentWithEffect from './components/parameters/HueAdjustmentWithEffect';
-import TemperatureAdjustmentWithEffect from './components/parameters/TemperatureAdjustmentWithEffect';
-import BrightnessAdjustmentWithEffect from './components/parameters/BrightnessAdjustmentWithEffect';
-import ContrastAdjustmentWithEffect from './components/parameters/ContrastAdjustmentWithEffect';
-import SaturationAdjustmentWithEffect from './components/parameters/SaturationAdjustmentWithEffect';
-import BlurAdjustmentWithEffect from './components/parameters/BlurAdjustmentWithEffect';
-import GrayscaleAdjustmentWithEffect from './components/parameters/GrayscaleAdjustmentWithEffect';
-import InvertAdjustmentWithEffect from './components/parameters/InvertAdjustmentWithEffect';
-import NoiseAdjustmentWithEffect from './components/parameters/NoiseAdjustmentWithEffect';
-import PixelateAdjustmentWithEffect from './components/parameters/PixelateAdjustmentWithEffect';
-import VibranceAdjustmentWithEffect from './components/parameters/VibranceAdjustmentWithEffect';
+import {
+  HueAdjustment,
+  SharpeningAdjustment,
+  ExposureAdjustment,
+  TintAdjustment,
+  ShadowsHighlightsAdjustment,
+  CurvesAdjustment,
+  ColorBalanceAdjustment,
+  TemperatureAdjustment,
+  BrightnessAdjustment,
+  ContrastAdjustment,
+  SaturationAdjustment,
+  BlurAdjustment,
+  GrayscaleAdjustment,
+  InvertAdjustment,
+  NoiseAdjustment,
+  PixelateAdjustment,
+  FilterGroup,
+  LightnessAdjustment,
+  VibranceAdjustment
+} from './components/filters';
 import FabricInitializer from './components/FabricInitializer';
-import { FabricProvider } from './components/FabricContext';
-import { Layout, Card, Button, Space } from '@arco-design/web-react';
+import { PhotoContextProvider, useImageFilters } from './context';
+import { Layout, Button, Space } from '@arco-design/web-react';
 import './PhotoCapture.css';
 import './components/AdjustmentComponents.css';
 
 function PhotoCapture() {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   // 处理Fabric初始化完成事件
   const handleFabricInitialized = () => {
@@ -35,37 +46,92 @@ function PhotoCapture() {
     setCapturedImage(null);
   };
 
-  if (!capturedImage) return <WebcamCapture onCapture={handleCapture} />;
+  const handleImportImage = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imageSrc = e.target?.result as string;
+        if (imageSrc) {
+          setCapturedImage(imageSrc);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    // 重置input值，允许选择同一文件
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  if (!capturedImage) return (
+    <div>
+      <WebcamCapture onCapture={handleCapture} />
+      <div className="import-image-section">
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          accept="image/*"
+          style={{ display: 'none' }}
+        />
+        <Button type="primary" onClick={handleImportImage} className="import-image-btn">
+          导入本地图片
+        </Button>
+      </div>
+    </div>
+  );
+
+  // 创建一个内部组件来访问context
+  const PhotoContent = () => {
+    const { resetFilters } = useImageFilters();
+
+    return (
+      <Layout className="photo-result">
+        <Layout.Header>
+          <div className="adjustment-container">
+            <HueAdjustment />
+            <BrightnessAdjustment />
+            <SaturationAdjustment />
+            <LightnessAdjustment />
+            <SharpeningAdjustment />
+            <ExposureAdjustment />
+            <TintAdjustment />
+            <ShadowsHighlightsAdjustment />
+            <CurvesAdjustment />
+            <ColorBalanceAdjustment />
+            <TemperatureAdjustment />
+            <ContrastAdjustment />
+            <VibranceAdjustment />
+            <BlurAdjustment />
+            <GrayscaleAdjustment />
+            <InvertAdjustment />
+            <NoiseAdjustment />
+            <PixelateAdjustment />
+          </div>
+        </Layout.Header>
+        <Layout.Content>
+          <FabricInitializer 
+            capturedImage={capturedImage} 
+            onInitialized={handleFabricInitialized} 
+          />
+          <Space style={{ width: '100%', justifyContent: 'center' }}>
+            <Button type="primary" status="danger" onClick={handleRetake}>重新拍照</Button>
+            <Button onClick={resetFilters} className="reset-params-btn">重置所有参数</Button>
+          </Space>
+        </Layout.Content>
+      </Layout>
+    );
+  };
 
   return (
-    <FabricProvider>
-    <Layout className="photo-result">
-      <Layout.Sider width={400}>
-        <FabricInitializer 
-          capturedImage={capturedImage} 
-          onInitialized={handleFabricInitialized} 
-        />
-        <Space style={{ width: '100%', justifyContent: 'center' }}>
-          <Button type="primary" status="danger" onClick={handleRetake}>重新拍照</Button>
-        </Space>
-      </Layout.Sider>
-      <Layout.Content>
-        <div className="adjustment-container">
-          <HueAdjustmentWithEffect />
-          <TemperatureAdjustmentWithEffect />
-          <BrightnessAdjustmentWithEffect />
-          <ContrastAdjustmentWithEffect />
-          <SaturationAdjustmentWithEffect />
-          <VibranceAdjustmentWithEffect />
-          <BlurAdjustmentWithEffect />
-          <GrayscaleAdjustmentWithEffect />
-          <InvertAdjustmentWithEffect />
-          <NoiseAdjustmentWithEffect />
-          <PixelateAdjustmentWithEffect />
-        </div>
-      </Layout.Content>
-    </Layout>
-    </FabricProvider>
+    <PhotoContextProvider>
+      <PhotoContent />
+    </PhotoContextProvider>
   )
 }
 

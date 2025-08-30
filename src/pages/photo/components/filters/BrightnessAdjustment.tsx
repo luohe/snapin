@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
 import { filters } from 'fabric';
+import { useInitialization, useImageFilters } from '../../context';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const BrightnessAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const BrightnessAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 亮度状态
-  const [brightness, setBrightness] = useState(0);
+  const brightness = imageFilters.brightness || 0;
 
   // 应用亮度调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const BrightnessAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的亮度滤镜
-      const brightnessFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Brightness');
+      const brightnessFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Brightness');
       if (brightnessFilterIndex !== -1) {
         filtersArray.splice(brightnessFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const BrightnessAdjustmentWithEffect = () => {
         const brightnessFilter = new filters.Brightness({
           brightness: brightness / 100 // 转换为-1到1的范围
         });
+        (brightnessFilter as any).filterId = 'Brightness';
         filtersArray.push(brightnessFilter);
       }
       
@@ -40,7 +42,7 @@ const BrightnessAdjustmentWithEffect = () => {
       min={-100} 
       max={100} 
       value={brightness} 
-      onChange={(value) => setBrightness(value as number)} 
+      onChange={(value) => setFilter({ brightness: value as number })} 
       className="brightness-slider"
     />
     <Typography.Text className="adjustment-value">{brightness}%</Typography.Text>
@@ -48,4 +50,4 @@ const BrightnessAdjustmentWithEffect = () => {
   );
 };
 
-export default BrightnessAdjustmentWithEffect;
+export default BrightnessAdjustment;

@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import React, { useEffect } from 'react';
 import { filters } from 'fabric';
+import { useInitialization, useImageFilters } from '../../context';
 import { Checkbox, Typography } from '@arco-design/web-react';
 
-const InvertAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
-  // 反转状态
-  const [invert, setInvert] = useState(false);
+const InvertAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
+  const invert = imageFilters.invert || false;
 
   // 应用反转调整
   useEffect(() => {
@@ -15,7 +15,7 @@ const InvertAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的反转滤镜
-      const invertFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Invert');
+      const invertFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Invert');
       if (invertFilterIndex !== -1) {
         filtersArray.splice(invertFilterIndex, 1);
       }
@@ -23,6 +23,7 @@ const InvertAdjustmentWithEffect = () => {
       // 添加新的反转滤镜（如果启用反转）
       if (invert) {
         const invertFilter = new filters.Invert();
+        (invertFilter as any).filterId = 'Invert';
         filtersArray.push(invertFilter);
       }
       
@@ -35,7 +36,7 @@ const InvertAdjustmentWithEffect = () => {
     <div className="adjustment checkbox">
       <Checkbox 
         checked={invert} 
-        onChange={(value) => setInvert(value as boolean)} 
+        onChange={(value) => setFilter({ invert: value })} 
       >
         <Typography.Text className="adjustment-text">反转</Typography.Text>
       </Checkbox>
@@ -43,4 +44,4 @@ const InvertAdjustmentWithEffect = () => {
   );
 };
 
-export default InvertAdjustmentWithEffect;
+export default InvertAdjustment;

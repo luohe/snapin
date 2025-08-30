@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { useFabric } from './FabricContext';
+import { useEffect, FC } from 'react';
+import { useFabric as useInitialization } from '../context/FabricContext';
 import { Canvas, FabricImage } from 'fabric';
 
 interface FabricInitializerProps {
@@ -11,16 +11,16 @@ interface FabricInitializerProps {
   }) => void;
 }
 
-const FabricInitializer: React.FC<FabricInitializerProps> = ({ capturedImage, onInitialized }) => {
-  const { canvasRef, fabricCanvasRef, imageObjectRef } = useFabric();
+const FabricInitializer: FC<FabricInitializerProps> = ({ capturedImage, onInitialized }) => {
+  const { canvasRef, fabricCanvasRef, imageObjectRef } = useInitialization();
   
   // 初始化Fabric.js画布
   useEffect(() => {
     if (capturedImage && canvasRef.current) {
       // 创建Fabric画布
       const canvas = new Canvas(canvasRef.current, {
-        width: 400,
-        height: 300,
+        width: 800,
+        height: 600,
         backgroundColor: '#f0f0f0'
       });
       

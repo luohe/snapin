@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
 import { filters } from 'fabric';
+import { useInitialization, useImageFilters } from '../../context';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const BlurAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const BlurAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 模糊度状态
-  const [blur, setBlur] = useState(0);
+  const blur = imageFilters.blur || 0;
 
   // 应用模糊度调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const BlurAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的模糊滤镜
-      const blurFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Blur');
+      const blurFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Blur');
       if (blurFilterIndex !== -1) {
         filtersArray.splice(blurFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const BlurAdjustmentWithEffect = () => {
         const blurFilter = new filters.Blur({
           blur: blur / 100 // 转换为0到1的范围
         });
+        (blurFilter as any).filterId = 'Blur';
         filtersArray.push(blurFilter);
       }
       
@@ -40,7 +42,7 @@ const BlurAdjustmentWithEffect = () => {
       min={0} 
       max={100} 
       value={blur} 
-      onChange={(value) => setBlur(value as number)} 
+      onChange={(value) => setFilter({ blur: value as number })} 
       className="blur-slider"
     />
     <Typography.Text className="adjustment-value">{blur}%</Typography.Text>
@@ -48,4 +50,4 @@ const BlurAdjustmentWithEffect = () => {
   );
 };
 
-export default BlurAdjustmentWithEffect;
+export default BlurAdjustment;

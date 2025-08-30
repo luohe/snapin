@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import React, { useEffect } from 'react';
+import { useInitialization, useImageFilters } from '../../context';
 import { filters } from 'fabric';
 import { Checkbox, Typography } from '@arco-design/web-react';
 
-const GrayscaleAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
-  // 灰度状态
-  const [grayscale, setGrayscale] = useState(false);
+const GrayscaleAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
+  const grayscale = imageFilters.grayscale || false;
 
   // 应用灰度调整
   useEffect(() => {
@@ -15,7 +15,7 @@ const GrayscaleAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的灰度滤镜
-      const grayscaleFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Grayscale');
+      const grayscaleFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Grayscale');
       if (grayscaleFilterIndex !== -1) {
         filtersArray.splice(grayscaleFilterIndex, 1);
       }
@@ -23,6 +23,7 @@ const GrayscaleAdjustmentWithEffect = () => {
       // 添加新的灰度滤镜（如果启用灰度）
       if (grayscale) {
         const grayscaleFilter = new filters.Grayscale();
+        (grayscaleFilter as any).filterId = 'Grayscale';
         filtersArray.push(grayscaleFilter);
       }
       
@@ -35,7 +36,7 @@ const GrayscaleAdjustmentWithEffect = () => {
     <div className="adjustment checkbox">
       <Checkbox 
         checked={grayscale} 
-        onChange={(value) => setGrayscale(value as boolean)} 
+        onChange={(value) => setFilter({ grayscale: value })} 
       >
         <Typography.Text className="adjustment-text">灰度</Typography.Text>
       </Checkbox>
@@ -43,4 +44,4 @@ const GrayscaleAdjustmentWithEffect = () => {
   );
 };
 
-export default GrayscaleAdjustmentWithEffect;
+export default GrayscaleAdjustment;

@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
+import { useInitialization, useImageFilters } from '../../context';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const PixelateAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const PixelateAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 像素化状态
-  const [pixelate, setPixelate] = useState(0);
+  const pixelate = imageFilters.pixelate || 0;
 
   // 应用像素化调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const PixelateAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的像素化滤镜
-      const pixelateFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Pixelate');
+      const pixelateFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Pixelate');
       if (pixelateFilterIndex !== -1) {
         filtersArray.splice(pixelateFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const PixelateAdjustmentWithEffect = () => {
         const pixelateFilter = new filters.Pixelate({
           blocksize: pixelate
         });
+        (pixelateFilter as any).filterId = 'Pixelate';
         filtersArray.push(pixelateFilter);
       }
       
@@ -40,7 +42,7 @@ const PixelateAdjustmentWithEffect = () => {
       min={0} 
       max={50} 
       value={pixelate} 
-      onChange={(value) => setPixelate(value as number)} 
+      onChange={(value) => setFilter({ pixelate: value as number })} 
       className="pixelate-slider"
     />
     <Typography.Text className="adjustment-value">{pixelate}</Typography.Text>
@@ -48,4 +50,4 @@ const PixelateAdjustmentWithEffect = () => {
   );
 };
 
-export default PixelateAdjustmentWithEffect;
+export default PixelateAdjustment;

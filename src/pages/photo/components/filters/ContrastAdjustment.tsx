@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
 import { filters } from 'fabric';
+import { useInitialization, useImageFilters } from '../../context';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const ContrastAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const ContrastAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 对比度状态
-  const [contrast, setContrast] = useState(0);
+  const contrast = imageFilters.contrast || 0;
 
   // 应用对比度调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const ContrastAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的对比度滤镜
-      const contrastFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Contrast');
+      const contrastFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Contrast');
       if (contrastFilterIndex !== -1) {
         filtersArray.splice(contrastFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const ContrastAdjustmentWithEffect = () => {
         const contrastFilter = new filters.Contrast({
           contrast: contrast / 100 // 转换为-1到1的范围
         });
+        (contrastFilter as any).filterId = 'Contrast';
         filtersArray.push(contrastFilter);
       }
       
@@ -40,7 +42,7 @@ const ContrastAdjustmentWithEffect = () => {
       min={-100} 
       max={100} 
       value={contrast} 
-      onChange={(value) => setContrast(value as number)} 
+      onChange={(value) => setFilter({ contrast: value as number })} 
       className="contrast-slider"
     />
     <Typography.Text className="adjustment-value">{contrast}%</Typography.Text>
@@ -48,4 +50,4 @@ const ContrastAdjustmentWithEffect = () => {
   );
 };
 
-export default ContrastAdjustmentWithEffect;
+export default ContrastAdjustment;

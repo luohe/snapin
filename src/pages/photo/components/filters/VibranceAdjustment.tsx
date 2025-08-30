@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useFabric } from '../FabricContext';
+import { useEffect } from 'react';
+import { useInitialization, useImageFilters } from '../../context';
 import { filters } from 'fabric';
 import { Slider, Typography } from '@arco-design/web-react';
 
-const VibranceAdjustmentWithEffect = () => {
-  const { imageObjectRef, fabricCanvasRef } = useFabric();
+const VibranceAdjustment = () => {
+  const { imageObjectRef, fabricCanvasRef } = useInitialization();
+  const { imageFilters, setFilter } = useImageFilters();
   // 鲜艳度状态
-  const [vibrance, setVibrance] = useState(0);
+  const vibrance = imageFilters.vibrance || 0;
 
   // 应用鲜艳度调整
   useEffect(() => {
@@ -15,7 +16,7 @@ const VibranceAdjustmentWithEffect = () => {
       const filtersArray = imageObjectRef.current.filters || [];
       
       // 移除现有的鲜艳度滤镜
-      const vibranceFilterIndex = filtersArray.findIndex((filter: any) => filter.type === 'Vibrance');
+      const vibranceFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Vibrance');
       if (vibranceFilterIndex !== -1) {
         filtersArray.splice(vibranceFilterIndex, 1);
       }
@@ -25,6 +26,7 @@ const VibranceAdjustmentWithEffect = () => {
         const vibranceFilter = new filters.Vibrance({
           vibrance: vibrance / 100 // 转换为-1到1的范围
         });
+        (vibranceFilter as any).filterId = 'Vibrance';
         filtersArray.push(vibranceFilter);
       }
       
@@ -40,7 +42,7 @@ const VibranceAdjustmentWithEffect = () => {
       min={-100} 
       max={100} 
       value={vibrance} 
-      onChange={(value) => setVibrance(value as number)} 
+        onChange={(value) => setFilter({ vibrance: value as number })} 
       className="vibrance-slider"
     />
     <Typography.Text className="adjustment-value">{vibrance}%</Typography.Text>
@@ -48,4 +50,4 @@ const VibranceAdjustmentWithEffect = () => {
   );
 };
 
-export default VibranceAdjustmentWithEffect;
+export default VibranceAdjustment;
