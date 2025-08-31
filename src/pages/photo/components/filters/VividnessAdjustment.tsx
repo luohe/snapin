@@ -32,8 +32,8 @@ const VividnessAdjustment = () => {
   }, [vividness]);
 
   return (
-    <div className="adjustment" style={{ margin: '16px 0' }}>
-      <Typography.Text className="adjustment-text" style={{ marginRight: '8px' }}>
+    <div className="adjustment">
+      <Typography.Text className="adjustment-text">
         鲜明度
       </Typography.Text>
       <Slider
@@ -46,7 +46,6 @@ const VividnessAdjustment = () => {
           setFilter({ vividness: Number(value) });
         }}
         className="vividness-slider"
-        style={{ width: '200px', margin: '0 16px' }}
       />
       <Typography.Text className="adjustment-value">
         {vividness}% {/* 显示百分比，更直观（原0.xx格式易误解） */}
