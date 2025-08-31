@@ -22,6 +22,7 @@ export interface FiltersType {
   colorBalance?: { red: number; green: number; blue: number };
   grayscale?: boolean;
   invert?: boolean;
+  vividness?: number;
 }
 
 // 定义action类型
@@ -51,6 +52,7 @@ const initialFilters: FiltersType = {
   colorBalance: { red: 0, green: 0, blue: 0 },
   grayscale: false,
   invert: false,
+  vividness: 0,
 };
 
 // Reducer函数处理状态更新

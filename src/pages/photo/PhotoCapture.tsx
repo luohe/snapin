@@ -5,7 +5,8 @@ import {
   SharpeningAdjustment,
   ExposureAdjustment,
   TintAdjustment,
-  ShadowsHighlightsAdjustment,
+  ShadowsAdjustment,
+  HighlightsAdjustment,
   CurvesAdjustment,
   ColorBalanceAdjustment,
   TemperatureAdjustment,
@@ -17,7 +18,7 @@ import {
   InvertAdjustment,
   NoiseAdjustment,
   PixelateAdjustment,
-  FilterGroup,
+  VividnessAdjustment,
   LightnessAdjustment,
   VibranceAdjustment
 } from './components/filters';
@@ -101,9 +102,11 @@ function PhotoCapture() {
             <SharpeningAdjustment />
             <ExposureAdjustment />
             <TintAdjustment />
-            <ShadowsHighlightsAdjustment />
+            <ShadowsAdjustment />
+            <HighlightsAdjustment />
             <CurvesAdjustment />
             <ColorBalanceAdjustment />
+            <VividnessAdjustment />
             <TemperatureAdjustment />
             <ContrastAdjustment />
             <VibranceAdjustment />
