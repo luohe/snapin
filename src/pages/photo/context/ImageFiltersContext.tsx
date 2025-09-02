@@ -23,6 +23,8 @@ export interface FiltersType {
   grayscale?: boolean;
   invert?: boolean;
   vividness?: number;
+  clarity?: number;
+  claritySceneType?: 'auto' | 'portrait' | 'landscape' | 'text';
 }
 
 // 定义action类型
@@ -53,6 +55,8 @@ const initialFilters: FiltersType = {
   grayscale: false,
   invert: false,
   vividness: 0,
+  clarity: 0,
+  claritySceneType: 'auto',
 };
 
 // Reducer函数处理状态更新

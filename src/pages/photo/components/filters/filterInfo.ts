@@ -151,6 +151,14 @@ const filterInfos: FilterInfo[] = [
     defaultValue: 0,
     range: [-50, 50],
     originRange: [-1, 1]
+  },
+  {
+    id: 'clarity',
+    name: '清晰度',
+    description: '增强图像细节和边缘，使图像看起来更加清晰锐利',
+    defaultValue: 0,
+    range: [0, 100],
+    originRange: [0, 1]
   }
 ];
 

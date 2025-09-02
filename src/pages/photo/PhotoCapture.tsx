@@ -20,7 +20,8 @@ import {
   PixelateAdjustment,
   VividnessAdjustment,
   LightnessAdjustment,
-  VibranceAdjustment
+  VibranceAdjustment,
+  ClarityAdjustment
 } from './components/filters';
 import FabricInitializer from './components/FabricInitializer';
 import { PhotoContextProvider, useImageFilters } from './context';
@@ -29,7 +30,7 @@ import './PhotoCapture.css';
 import './components/AdjustmentComponents.css';
 
 function PhotoCapture() {
-  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [capturedImage, setCapturedImage] = useState<string | null>("http://127.0.0.1:5173/public/48224035d4b4979ec8abc7f4ca673b95.jpg");
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   // 处理Fabric初始化完成事件
@@ -107,6 +108,7 @@ function PhotoCapture() {
             <CurvesAdjustment />
             <ColorBalanceAdjustment />
             <VividnessAdjustment />
+            <ClarityAdjustment />
             <TemperatureAdjustment />
             <ContrastAdjustment />
             <VibranceAdjustment />

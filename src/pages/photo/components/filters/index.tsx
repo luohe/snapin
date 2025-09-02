@@ -1,5 +1,6 @@
 export { default as BlurAdjustment } from './BlurAdjustment';
 export { default as BrightnessAdjustment } from './BrightnessAdjustment';
+export { default as ClarityAdjustment } from './ClarityAdjustment';
 export { default as ColorBalanceAdjustment } from './ColorBalanceAdjustment';
 export { default as ContrastAdjustment } from './ContrastAdjustment';
 export { default as CurvesAdjustment } from './CurvesAdjustment';
