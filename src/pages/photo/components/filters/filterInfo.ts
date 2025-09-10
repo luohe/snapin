@@ -159,6 +159,14 @@ const filterInfos: FilterInfo[] = [
     defaultValue: 0,
     range: [0, 100],
     originRange: [0, 1]
+  },
+  {
+    id: 'texture',
+    name: '纹理',
+    description: '结合轻量化USM和快速导向滤波，增强图像纹理细节，同时保持画面干净',
+    defaultValue: 0,
+    range: [0, 100],
+    originRange: [0, 1]
   }
 ];
 

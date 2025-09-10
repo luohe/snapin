@@ -35,12 +35,9 @@ const ClarityAdjustment = () => {
 
   return (
     <div className="adjustment">
-      <div className="adjustment-header">
-        <Typography.Text className="adjustment-text">
-          清晰度
-        </Typography.Text>
-       
-      </div>
+      <Typography.Text className="adjustment-text">
+        清晰度
+      </Typography.Text>
       
       <Slider
         min={0}

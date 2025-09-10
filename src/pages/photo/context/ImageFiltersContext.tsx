@@ -25,6 +25,7 @@ export interface FiltersType {
   vividness?: number;
   clarity?: number;
   claritySceneType?: 'auto' | 'portrait' | 'landscape' | 'text';
+  texture?: number;
 }
 
 // 定义action类型
@@ -57,6 +58,7 @@ const initialFilters: FiltersType = {
   vividness: 0,
   clarity: 0,
   claritySceneType: 'auto',
+  texture: 0,
 };
 
 // Reducer函数处理状态更新

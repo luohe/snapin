@@ -20,3 +20,4 @@ export { default as VibranceAdjustment } from './VibranceAdjustment';
 export { default as FilterGroup } from './FilterGroup';
 export { default as LightnessAdjustment } from './LightnessAdjustment';
 export { default as VividnessAdjustment } from './VividnessAdjustment';
+export { default as TextureAdjustment } from './TextureAdjustment';

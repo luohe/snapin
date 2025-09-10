@@ -21,7 +21,8 @@ import {
   VividnessAdjustment,
   LightnessAdjustment,
   VibranceAdjustment,
-  ClarityAdjustment
+  ClarityAdjustment,
+  TextureAdjustment
 } from './components/filters';
 import FabricInitializer from './components/FabricInitializer';
 import { PhotoContextProvider, useImageFilters } from './context';
@@ -109,6 +110,7 @@ function PhotoCapture() {
             <ColorBalanceAdjustment />
             <VividnessAdjustment />
             <ClarityAdjustment />
+            <TextureAdjustment />
             <TemperatureAdjustment />
             <ContrastAdjustment />
             <VibranceAdjustment />
