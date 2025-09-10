@@ -71,23 +71,23 @@ export const fragmentSource = `
     float center = 0.5;
     float delta = value - center;
     float sign = delta >= 0.0 ? 1.0 : -1.0;
-    // 使用适中的指数，在保持低颗粒感的同时提供更明显的对比度
-    float adjustedDelta = sign * pow(abs(delta), 0.8 + strength * 0.4);
+    // 使用更温和的指数，减少对比度增强导致的颗粒感
+    float adjustedDelta = sign * pow(abs(delta), 0.85 + strength * 0.3);
     return clamp(center + adjustedDelta, 0.0, 1.0);
   }
   
   // 计算细节增强因子
   float calculateDetailFactor(float a, float strength) {
-    // 基础增强因子（提高系数，增强清晰度效果）
-    float factor = 1.0 + strength * 3.5;
+    // 基础增强因子（降低系数，减少颗粒感）
+    float factor = 1.0 + strength * 2.0;
     
     // 根据a系数调整增强因子
     // a接近1（边缘区域）：强化增强
     // a接近0（平滑区域）：减弱增强
-    float edgeWeight = pow(a, 0.55); // 非线性映射，略微降低指数使边缘更清晰
+    float edgeWeight = pow(a, 0.6); // 非线性映射，增加指数使平滑区域更平滑
     
     // 最终增强因子
-    return factor * (0.3 + edgeWeight * 0.7);
+    return factor * (0.4 + edgeWeight * 0.6);
   }
   
   // 根据场景类型调整参数
@@ -162,12 +162,12 @@ export const fragmentSource = `
     // 8. 增强细节层，但限制增强幅度以避免过度增强
     float enhancedDetail = detail * detailFactor;
     
-    // 对人像场景应用适当的限制，但允许更多细节
-    float detailLimit = uSceneType == 0.0 ? 0.12 : 0.18;
+    // 对人像场景应用更严格的限制
+    float detailLimit = uSceneType == 0.0 ? 0.08 : 0.12;
     
     // 应用非线性压缩，使大的细节变化更平滑
     float sign = enhancedDetail >= 0.0 ? 1.0 : -1.0;
-    enhancedDetail = sign * pow(abs(enhancedDetail), 1.1);
+    enhancedDetail = sign * pow(abs(enhancedDetail), 1.2);
     
     // 限制增强的幅度，避免过度增强导致伪影
     enhancedDetail = clamp(enhancedDetail, -detailLimit, detailLimit);
@@ -179,10 +179,10 @@ export const fragmentSource = `
     // 10. 仅调整明度通道，保持色相和饱和度不变
     float newL = hsl.z + enhancedDetail * uClarity;
     
-    // 11. 对边缘区域应用适当的对比度增强
-    // 人像模式下使用适中的边缘增强强度
-    float edgeEnhanceThreshold = uSceneType == 0.0 ? 0.4 : 0.25;
-    float edgeEnhanceStrength = uSceneType == 0.0 ? 0.15 : 0.25;
+    // 11. 对边缘区域应用更温和的对比度增强
+    // 人像模式下降低边缘增强强度
+    float edgeEnhanceThreshold = uSceneType == 0.0 ? 0.5 : 0.3;
+    float edgeEnhanceStrength = uSceneType == 0.0 ? 0.1 : 0.2;
     
     if (edgeStrength > edgeEnhanceThreshold) {
       newL = applySCurve(newL, uClarity * edgeEnhanceStrength * edgeStrength);
