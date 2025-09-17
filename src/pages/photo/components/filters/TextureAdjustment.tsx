@@ -12,7 +12,6 @@ const TextureAdjustment = () => {
     if (imageObjectRef.current && fabricCanvasRef.current) {
       const filtersArray = imageObjectRef.current.filters || [];
       
-      console.log(filtersArray);
       // 移除现有的纹理滤镜
       const textureFilterIndex = filtersArray.findIndex((filter: any) => filter.filterId === 'Texture');
       if (textureFilterIndex !== -1) {
@@ -36,8 +35,8 @@ const TextureAdjustment = () => {
         
         const textureFilter = new Texture({
           textureStrength: textureStrength,
-          radius: 1.8,             // 进一步减小半径，增强局部效果
-          epsilon: 0.001          // 极小的epsilon，最大化细节敏感性
+          radius: 4.0,             // 适中的半径，配合多尺度处理
+          epsilon: 0.01            // 平衡的epsilon，保护细节同时平滑边缘
         });
         (textureFilter as any).filterId = 'Texture';
         filtersArray.push(textureFilter);

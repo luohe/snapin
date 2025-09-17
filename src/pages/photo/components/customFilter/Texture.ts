@@ -19,48 +19,58 @@ export const fragmentSource = `
     return dot(color, vec3(0.299, 0.587, 0.114));
   }
 
-  // 导向滤波核心算法（保留边缘的同时平滑纹理）
-  vec3 guidedFilter(vec2 coord, float radius, float epsilon) {
+  // 边缘感知的导向滤波函数（优化边缘过渡平滑性）
+  vec3 guidedFilterCore(vec2 coord, float radius, float epsilon) {
     vec2 texelSize = 1.0 / uTextureSize;
     vec3 originalColor = texture2D(uTexture, coord).rgb;
-    float guide = luminance(originalColor); // 使用亮度作为导向图
+    float guide = luminance(originalColor);
     
-    // 计算窗口内的统计量
     float meanGuide = 0.0;
     vec3 meanColor = vec3(0.0);
-    float count = 0.0;
+    float totalWeight = 0.0;
     
-    // 使用固定的3x3窗口进行导向滤波
-    for (int dy = -1; dy <= 1; dy++) {
-      for (int dx = -1; dx <= 1; dx++) {
-        vec2 offset = vec2(float(dx), float(dy)) * texelSize * radius;
+    // 使用7x7窗口，更大的滤波范围提供更平滑的过渡
+    for (int dy = -3; dy <= 3; dy++) {
+      for (int dx = -3; dx <= 3; dx++) {
+        float distance = length(vec2(float(dx), float(dy)));
+        if (distance > 3.5) continue; // 圆形窗口
+        
+        vec2 offset = vec2(float(dx), float(dy)) * texelSize * radius * 0.3;
         vec2 sampleCoord = coord + offset;
         
-        // 边界检查
         if (sampleCoord.x >= 0.0 && sampleCoord.x <= 1.0 && 
             sampleCoord.y >= 0.0 && sampleCoord.y <= 1.0) {
           vec3 sampleColor = texture2D(uTexture, sampleCoord).rgb;
           float sampleGuide = luminance(sampleColor);
           
-          meanGuide += sampleGuide;
-          meanColor += sampleColor;
-          count += 1.0;
+          // 边缘感知权重：结合距离权重和亮度相似性权重
+          float spatialWeight = exp(-distance * distance * 0.3); // 更平缓的空间衰减
+          float lumDiff = abs(sampleGuide - guide);
+          float similarityWeight = exp(-lumDiff * lumDiff * 10.0); // 亮度相似性权重
+          float combinedWeight = spatialWeight * similarityWeight;
+          
+          meanGuide += sampleGuide * combinedWeight;
+          meanColor += sampleColor * combinedWeight;
+          totalWeight += combinedWeight;
         }
       }
     }
     
-    if (count > 0.0) {
-      meanGuide /= count;
-      meanColor /= count;
+    if (totalWeight > 0.0) {
+      meanGuide /= totalWeight;
+      meanColor /= totalWeight;
     }
     
-    // 计算方差和协方差
     float varGuide = 0.0;
     vec3 covGuideColor = vec3(0.0);
+    totalWeight = 0.0;
     
-    for (int dy = -1; dy <= 1; dy++) {
-      for (int dx = -1; dx <= 1; dx++) {
-        vec2 offset = vec2(float(dx), float(dy)) * texelSize * radius;
+    for (int dy = -3; dy <= 3; dy++) {
+      for (int dx = -3; dx <= 3; dx++) {
+        float distance = length(vec2(float(dx), float(dy)));
+        if (distance > 3.5) continue;
+        
+        vec2 offset = vec2(float(dx), float(dy)) * texelSize * radius * 0.3;
         vec2 sampleCoord = coord + offset;
         
         if (sampleCoord.x >= 0.0 && sampleCoord.x <= 1.0 && 
@@ -68,24 +78,86 @@ export const fragmentSource = `
           vec3 sampleColor = texture2D(uTexture, sampleCoord).rgb;
           float sampleGuide = luminance(sampleColor);
           
+          float spatialWeight = exp(-distance * distance * 0.3);
+          float lumDiff = abs(sampleGuide - guide);
+          float similarityWeight = exp(-lumDiff * lumDiff * 10.0);
+          float combinedWeight = spatialWeight * similarityWeight;
+          
           float guideDiff = sampleGuide - meanGuide;
-          varGuide += guideDiff * guideDiff;
-          covGuideColor += guideDiff * (sampleColor - meanColor);
+          
+          varGuide += guideDiff * guideDiff * combinedWeight;
+          covGuideColor += guideDiff * (sampleColor - meanColor) * combinedWeight;
+          totalWeight += combinedWeight;
         }
       }
     }
     
-    if (count > 0.0) {
-      varGuide /= count;
-      covGuideColor /= count;
+    if (totalWeight > 0.0) {
+      varGuide /= totalWeight;
+      covGuideColor /= totalWeight;
     }
     
-    // 导向滤波系数
     vec3 a = covGuideColor / (varGuide + epsilon);
     vec3 b = meanColor - a * meanGuide;
     
-    // 应用导向滤波
     return a * guide + b;
+  }
+  
+  // 改进的多尺度导向滤波算法
+  vec3 improvedGuidedFilter(vec2 coord, float radius, float epsilon) {
+    vec2 texelSize = 1.0 / uTextureSize;
+    vec3 originalColor = texture2D(uTexture, coord).rgb;
+    float guide = luminance(originalColor);
+    
+    // 自适应epsilon：根据局部方差调整
+    float localVar = 0.0;
+    float tempMean = 0.0;
+    float tempCount = 0.0;
+    
+    // 先计算局部方差用于自适应epsilon
+    for (int dy = -1; dy <= 1; dy++) {
+      for (int dx = -1; dx <= 1; dx++) {
+        vec2 offset = vec2(float(dx), float(dy)) * texelSize * radius;
+        vec2 sampleCoord = coord + offset;
+        
+        if (sampleCoord.x >= 0.0 && sampleCoord.x <= 1.0 && 
+            sampleCoord.y >= 0.0 && sampleCoord.y <= 1.0) {
+          float sampleLum = luminance(texture2D(uTexture, sampleCoord).rgb);
+          tempMean += sampleLum;
+          tempCount += 1.0;
+        }
+      }
+    }
+    
+    if (tempCount > 0.0) {
+      tempMean /= tempCount;
+      
+      for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+          vec2 offset = vec2(float(dx), float(dy)) * texelSize * radius;
+          vec2 sampleCoord = coord + offset;
+          
+          if (sampleCoord.x >= 0.0 && sampleCoord.x <= 1.0 && 
+              sampleCoord.y >= 0.0 && sampleCoord.y <= 1.0) {
+            float sampleLum = luminance(texture2D(uTexture, sampleCoord).rgb);
+            float diff = sampleLum - tempMean;
+            localVar += diff * diff;
+          }
+        }
+      }
+      localVar /= tempCount;
+    }
+    
+    // 自适应epsilon：边缘区域使用更大的epsilon保护细节
+    float adaptiveEpsilon = epsilon + localVar * 0.1;
+    
+    // 多尺度处理：结合不同尺度的滤波结果
+    vec3 result1 = guidedFilterCore(coord, radius * 0.7, adaptiveEpsilon * 0.5);
+    vec3 result2 = guidedFilterCore(coord, radius * 1.0, adaptiveEpsilon);
+    vec3 result3 = guidedFilterCore(coord, radius * 1.3, adaptiveEpsilon * 2.0);
+    
+    // 加权融合多尺度结果
+    return result1 * 0.3 + result2 * 0.4 + result3 * 0.3;
   }
 
   void main() {
@@ -96,20 +168,36 @@ export const fragmentSource = `
       return;
     }
     
-    // 使用导向滤波进行细节分层处理
-    vec3 filteredColor = guidedFilter(vTexCoord, uRadius, uEpsilon);
+    // 使用改进的多尺度导向滤波进行细节分层处理
+    vec3 filteredColor = improvedGuidedFilter(vTexCoord, uRadius, uEpsilon);
     
     // 计算细节层（原图 - 导向滤波结果）
     vec3 details = originalColor - filteredColor;
     
-    // 增强细节对比度，确保效果可见
-    details = details * 15.0;
+    // 极度温和的细节增强，专门消除白色条纹
+    float detailStrength = 6.0;
+    
+    // 高频噪声抑制：检测并抑制可能导致条纹的高频成分
+    float detailMagnitude = length(details);
+    float noiseThreshold = 0.02; // 高频噪声阈值
+    
+    if (detailMagnitude > noiseThreshold) {
+      // 对高频细节进行衰减
+      float attenuationFactor = noiseThreshold / detailMagnitude;
+      details = details * attenuationFactor;
+    }
+    
+    // 根据局部亮度大幅降低增强强度，特别保护亮区
+    float localLum = luminance(originalColor);
+    float adaptiveStrength = detailStrength * (1.0 - smoothstep(0.5, 0.9, localLum));
+    
+    details = details * adaptiveStrength;
     
     // 应用纹理调整
     vec3 enhancedColor = originalColor + details * uTextureStrength;
     
-    // 值在有效范围内
-    enhancedColor = clamp(enhancedColor, 0.0, 1.0);
+    // 严格防止溢出，避免白色条纹
+    enhancedColor = clamp(enhancedColor, 0.0, 0.98); // 留出安全边界
     
     gl_FragColor = vec4(enhancedColor, 1.0);
   }
@@ -317,20 +405,38 @@ export class Texture extends filters.BaseFilter<"Texture", TextureFilterProps> {
         let detailG = originalG - filteredG;
         let detailB = originalB - filteredB;
         
-        // 增强细节对比度，使效果更明显
-        detailR *= 5.0;
-        detailG *= 5.0;
-        detailB *= 5.0;
+        // 极度温和的细节增强，专门消除白色条纹
+        const detailStrength = 1.5;
+        
+        // 高频噪声抑制：检测并抑制可能导致条纹的高频成分
+        const detailMagnitude = Math.sqrt(detailR * detailR + detailG * detailG + detailB * detailB);
+        const noiseThreshold = 5.1; // 高频噪声阈值 (0.02 * 255)
+        
+        if (detailMagnitude > noiseThreshold) {
+          // 对高频细节进行衰减
+          const attenuationFactor = noiseThreshold / detailMagnitude;
+          detailR *= attenuationFactor;
+          detailG *= attenuationFactor;
+          detailB *= attenuationFactor;
+        }
+        
+        // 根据局部亮度大幅降低增强强度，特别保护亮区
+        const localLum = 0.299 * originalR + 0.587 * originalG + 0.114 * originalB;
+        const adaptiveStrength = detailStrength * (1.0 - Math.max(0, Math.min(1, (localLum - 127.5) / 102))); // smoothstep(0.5, 0.9, localLum/255)
+        
+        detailR *= adaptiveStrength;
+        detailG *= adaptiveStrength;
+        detailB *= adaptiveStrength;
         
         // 应用纹理调整
         const enhancedR = originalR + detailR * this.textureStrength;
         const enhancedG = originalG + detailG * this.textureStrength;
         const enhancedB = originalB + detailB * this.textureStrength;
         
-        // 确保颜色值在有效范围内
-        data[idx] = Math.max(0, Math.min(255, enhancedR));
-        data[idx + 1] = Math.max(0, Math.min(255, enhancedG));
-        data[idx + 2] = Math.max(0, Math.min(255, enhancedB));
+        // 严格防止溢出，避免白色条纹
+        data[idx] = Math.max(0, Math.min(249.9, enhancedR)); // 留出安全边界
+        data[idx + 1] = Math.max(0, Math.min(249.9, enhancedG));
+        data[idx + 2] = Math.max(0, Math.min(249.9, enhancedB));
         // Alpha通道保持不变
       }
     }
